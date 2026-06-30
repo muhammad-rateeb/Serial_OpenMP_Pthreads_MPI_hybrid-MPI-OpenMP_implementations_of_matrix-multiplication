@@ -1,0 +1,9 @@
+mode,workers,time_s,speedup,efficiency,notes
+serial,1,0.252466,1.00,1.00,baseline
+openmp,4,0.124653,2.03,0.51,threads
+openmp,8,0.104390,2.42,0.30,threads
+pthreads,4,0.143655,1.76,0.44,threads
+pthreads,8,0.112958,2.24,0.28,threads
+mpi,2,0.150671,1.68,0.84,ranks
+mpi,4,0.188415,1.34,0.34,ranks
+mpi_openmp,8,0.118178,2.14,0.27,2 ranks x 4 threads

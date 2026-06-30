@@ -1,0 +1,127 @@
+Working serial version:
+Q: Does the project include a working serial version?
+A: Yes. The file `src/serial.c` implements a serial matrix multiplication executable. It runs successfully with `./build/serial -n 128 -i 1` and `./build/serial -n 512 -i 3`.
+
+Working parallel/distributed version:
+Q: Does the project include a working parallel/distributed version?
+A: Yes. The project includes OpenMP (`src/omp.c`), Pthreads (`src/pthread.c`), MPI (`src/mpi.c`), and hybrid MPI+OpenMP (`src/mpi_omp.c`) implementations.
+
+Proper input/output:
+Q: Is input/output handled properly?
+A: Yes. All programs accept command-line options for matrix size (`-n`), iterations (`-i`), thread count (`-t`), and verification (`-v`). They print a standardized result line including mode, size, iterations, runtime, and performance.
+
+Correct use of selected PDC tool or framework:
+Q: Is the selected PDC framework used correctly?
+A: Yes. OpenMP uses `#pragma omp parallel for`, Pthreads creates threads and joins them, MPI uses `MPI_Bcast`, `MPI_Scatterv`, `MPI_Gatherv`, `MPI_Barrier`, and `MPI_Reduce`, and hybrid MPI+OpenMP combines both models.
+
+Workload division among processes, threads, nodes, or GPU blocks:
+Q: How is workload divided?
+A: Workload is divided by matrix rows. OpenMP and Pthreads split rows across threads. MPI distributes row blocks of matrix A among ranks and broadcasts matrix B. Hybrid MPI+OpenMP distributes rows across ranks and then each rank parallelizes its local rows with OpenMP.
+
+Demonstration of results:
+Q: Are results demonstrated?
+A: Yes. The commands produce timing and GFLOPS output. Verification mode (`-v`) validates results against the serial reference and reports `verify max_abs_diff=0.000000e+00`.
+
+Comments and modular structure:
+Q: Does the project use comments and modular structure?
+A: Yes. The code is split into separate source files for each implementation and shared utilities in `src/matrix_utils.c` and `src/matrix_utils.h`. The report and READMEs also document structure.
+
+Handling of synchronization, communication, or memory issues where required:
+Q: Are synchronization and communication issues handled?
+A: Yes. OpenMP uses implicit synchronization at the end of the parallel loop. Pthreads uses thread creation and join to synchronize row blocks. MPI manages communication explicitly and uses barriers and reduction to synchronize timing.
+
+Why the selected parallel/distributed technique is suitable:
+Q: Why are these techniques suitable?
+A: Matrix multiplication is compute-intensive and data-parallel. OpenMP and Pthreads are suitable for shared-memory parallelism because rows can be computed independently. MPI is suitable for distributed-memory scaling because it allows row blocks to be distributed across ranks and matrix B to be broadcast.
+
+How computation is divided:
+Q: How is the computation divided?
+A: Each implementation divides the matrix multiplication by output rows. Serial computes all rows in one thread. OpenMP and Pthreads assign row ranges to threads. MPI assigns row blocks to ranks. Hybrid MPI+OpenMP assigns row blocks to ranks and then divides each block among threads.
+
+How communication or synchronization is handled:
+Q: How is communication or synchronization handled?
+A: OpenMP synchronization is implicit at the parallel loop boundary. Pthreads uses `pthread_join` after thread workers finish. MPI uses broadcast and scatter/gather calls, plus `MPI_Barrier` for timing and `MPI_Reduce` to collect the maximum iteration time.
+
+How race conditions, deadlocks, or data dependency issues are avoided:
+Q: How are race conditions and deadlocks avoided?
+A: Each thread/process writes to independent output rows, so no write conflicts occur. Pthreads and MPI avoid deadlocks by using a simple, fixed communication pattern and joining threads after work completes. No shared write access to the same output element occurs.
+
+Step-by-step program logic or flow:
+Q: What is the program logic flow?
+A: The flow is: parse options, allocate matrices, initialize deterministic input matrices, zero output, perform matrix multiplication for the given iterations, optionally verify against the serial result, measure and print elapsed time, then free memory.
+
+Correct use of MPI, OpenMP, Pthreads, CUDA, Hadoop, or MapReduce concepts:
+Q: Are the PDC concepts used correctly?
+A: Yes. The project correctly uses OpenMP parallel loops and thread count control, Pthreads worker thread creation and join, and MPI collective communication patterns. CUDA and Hadoop are not implemented, but the chosen techniques are correctly applied.
+
+Correct interpretation of output/results:
+Q: Is the output interpreted correctly?
+A: Yes. The output lines show runtime and GFLOPS for each mode. The verification output confirms correctness. Performance comparisons can be made from these values.
+
+Execution time of serial version:
+Q: What is the serial execution time?
+A: For `-n 128 -i 1`, serial time is `0.001895` seconds. For `-n 512 -i 3`, serial time is `0.255590` seconds.
+
+Execution time of parallel/distributed version:
+Q: What are the parallel execution times?
+A: For `-n 128 -i 1`: OpenMP 4 threads `0.000801` s, Pthreads 4 threads `0.001744` s, MPI 4 ranks `0.000409` s, MPI+OpenMP 2 ranks 4 threads `0.000772` s. For `-n 512 -i 3`: OpenMP 8 threads `0.109030` s, Pthreads 8 threads `0.112878` s, MPI 4 ranks `0.178201` s, MPI+OpenMP 2 ranks 4 threads `0.107599` s.
+
+Speedup calculation:
+Q: How is speedup calculated?
+A: Speedup is serial time divided by parallel time. Example for `n=512`: OpenMP 8 threads speedup ≈ 0.255590 / 0.109030 ≈ 2.34. MPI+OpenMP speedup ≈ 0.255590 / 0.107599 ≈ 2.38.
+
+Efficiency calculation:
+Q: How is efficiency calculated?
+A: Efficiency is speedup divided by the number of threads or ranks. For example, OpenMP 8 threads efficiency ≈ 2.34 / 8 ≈ 0.29.
+
+Performance comparison for different input sizes:
+Q: Is performance compared for different sizes?
+A: Yes. The reported results include both `n=128` and `n=512` runs, showing how parallel versions scale with larger matrix sizes.
+
+Scalability discussion with different threads/processes/blocks/nodes:
+Q: Is scalability discussed?
+A: Yes. The project shows that OpenMP and Pthreads improve performance with more threads, while MPI and hybrid versions highlight communication overhead. MPI scaling is limited on a single machine due to message passing cost for smaller workloads.
+
+Explanation of communication overhead or synchronization cost:
+Q: Are overheads explained?
+A: Yes. The MPI and hybrid versions include communication overhead from broadcast, scatter, and gather operations, and barriers used for timing. The report also notes that MPI with more ranks can slow down when local work is small.
+
+Comparison of expected output and actual output:
+Q: Is expected output compared with actual output?
+A: Yes. Verification mode checks the parallel result against the serial reference and reports zero maximum difference, confirming actual output matches expected output.
+
+Problem overview:
+Q: What is the problem overview?
+A: The project multiplies two dense matrices and compares serial, shared-memory, and distributed-memory implementations to demonstrate parallel performance.
+
+PDC technique used:
+Q: What PDC techniques are used?
+A: OpenMP, Pthreads, MPI, and hybrid MPI+OpenMP are used.
+
+Serial versus parallel approach:
+Q: How does serial compare to parallel?
+A: Serial computes all matrix rows sequentially. Parallel approaches split rows across threads or processes so multiple elements are computed concurrently.
+
+Program demo:
+Q: How is the program demo shown?
+A: The program demo is shown through command execution and output lines. Example runs include serial, OpenMP, Pthreads, MPI, and hybrid versions with verification.
+
+Performance results:
+Q: What are the performance results?
+A: The performance results show faster runtimes for parallel versions compared to serial. Example `n=512` results: serial `0.255590` s, OpenMP 8 threads `0.109030` s, Pthreads 8 threads `0.112878` s, MPI 4 ranks `0.178201` s, MPI+OpenMP `0.107599` s.
+
+Speedup and efficiency explanation:
+Q: How are speedup and efficiency explained?
+A: Speedup is explained as the ratio of serial time to parallel time. Efficiency is speedup divided by the number of workers (threads/ranks), showing how effectively resources are used.
+
+Challenges faced:
+Q: What challenges were faced?
+A: Challenges include balancing workload distribution, managing MPI communication overhead, and ensuring correct parallel execution and verification across OpenMP, Pthreads, and MPI.
+
+Individual contribution:
+Q: What is the individual contribution?
+A: The project includes multiple parallel implementations and documentation, showing the author developed and tested serial, OpenMP, Pthreads, MPI, and hybrid versions as part of the same project.
+
+Viva answers:
+Q: What key viva answers are available?
+A: The viva answers cover the problem overview, use of matrix multiplication as a parallel workload, the choice of OpenMP/Pthreads/MPI, performance comparison, speedup and efficiency, communication overhead, and correctness verification.

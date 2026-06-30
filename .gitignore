@@ -1,0 +1,12 @@
+build/
+*.exe
+*.o
+.venv/
+.venv_wsl/
+__pycache__/
+*.pyc
+*.log
+*.png
+*.pdf
+*.docx
+*.rar
